@@ -2,9 +2,9 @@
 
 **[下载扩展 · Download ZIP](https://github.com/unumbrela/oxford-wordlist/releases/latest/download/oxford-wordlist.zip)**　·　[安装 · Install](#install)　·　[打开词表 · Open word list](https://www.oxfordlearnersdictionaries.com/us/wordlists/oxford3000-5000)　·　[English guide](README.en.md)
 
-在 **Oxford 3000 和 5000** 词表里点开单词，先看中文简释，再读英文释义和例句。一个词有多种用法时，还可以翻译当前义项，看看它在这句话里是什么意思。
+在 **Oxford 3000 和 5000** 词表里，边听发音边看英美音标。点「释义」就能对照中文简释和英文原文，通过例句和常见搭配学习用法，全程不用离开词表。
 
-Learn English in the **Oxford 3000 and 5000** lists without losing your place. This Chrome extension shows a short Chinese gloss alongside English definitions, examples and collocations. On supported devices, Chrome can also translate the current definition into Chinese.
+Study the **Oxford 3000 and 5000** in Chrome without leaving the list. Follow British and American pronunciations with IPA, then compare English definitions and Chinese glosses in context with examples and collocations.
 
 ## Before · 原词表
 
@@ -13,12 +13,12 @@ Search for **record** to see the noun and verb, each with its level and pronunci
 
 ![Before · record 的名词和动词两行，包含等级和发音按钮 / The original noun and verb rows for record](docs/before.png)
 
-## After · 展开释义
+## After · 看音标，读例句
 
-点名词旁的「释义」，中文简释会列出“记录、档案、纪录、唱片”等常见含义。读一读 **keep a record of** 所在的例句，试着选出最贴切的意思。<br>
-Click **Meaning** beside the noun. Which Chinese meaning fits **keep a record of** in the example? Expand the verb below it to compare the two uses.
+点名词旁的「释义」，再点动词旁的喇叭。对比两行英式音标，名词 /ˈrekɔːd/ 重读第一音节，动词 /rɪˈkɔːd/ 重读第二音节。再读读 **keep a record of** 的例句，看看这里的 *record* 是什么意思。<br>
+Click **Meaning** for the noun and the speaker for the verb. Compare the UK pronunciations. The stress shifts from the first syllable in /ˈrekɔːd/ to the second in /rɪˈkɔːd/. Which Chinese meaning fits **keep a record of** in the example?
 
-![After · 词表内展开中英文释义、例句和搭配 / English definitions, Chinese meanings and examples](docs/after.png)
+![After · 对照 record 的英美音标、中英文释义、例句和搭配 / UK and US IPA for both forms of record, with Chinese glosses and English examples](docs/after.png)
 
 <a name="install"></a>
 
@@ -39,6 +39,14 @@ After installation, refresh the list to start. You’ll need desktop Chrome and 
 **语言 · Language**　按钮和提示跟随 Chrome 界面语言，支持简体中文、繁体中文和英文。其他语言默认显示英文。词典内容保留英文原文。<br>
 Controls follow Chrome’s display language. Simplified and Traditional Chinese are supported, with English as the default for all other languages. Dictionary entries stay in English.
 
+## 看音标，听发音 · Listen with IPA
+
+点**喇叭**或**释义**，该行会显示牛津词条提供的英式和美式国际音标（IPA）。收起释义后，音标仍留在这一行。点带有播放提示的音标，可重听对应的录音。<br>
+Click a **speaker** or **Meaning** to show Oxford’s UK and US transcriptions in the International Phonetic Alphabet (IPA). They stay visible when you close the card. Click a playable transcription to hear the matching recording again.
+
+同一个词有多种读法时，扩展会优先显示与词表录音匹配的音标。若无法确认匹配，就只显示音标，仍可用原来的喇叭播放。其他读法可在「完整词条」中查看。<br>
+For words with several pronunciations, the extension looks for the variant used in the list recording. If it can’t confirm a match, the IPA appears as plain text and the original speaker still works. Open **Full entry** to explore other variants.
+
 ## 两种中文提示 · Chinese study aids
 
 **中文简释 · Quick gloss**<br>
@@ -58,8 +66,8 @@ When supported, click **Translate this sense into Chinese**. Chrome may download
   留意例句中的绿色高亮。试着用自己的经历补完 *I keep a record of …*，再点「更多例句」对照其他用法。<br>
   Notice the green highlights. Finish *I keep a record of …* with something from your life, then open **More examples** to compare.
 - **听辨词性 · Listen for stress**<br>
-  在 *record* 的名词和动词两行分别播放发音，听听重音落在哪个音节。原有的英美发音、搜索和等级筛选都能照常使用。<br>
-  Play the noun and verb pronunciations of *record*. Which syllable carries the stress? The original UK and US audio, search and level filters still work.
+  音标里的 **ˈ** 标在重读音节前。试着读出 *a record* 和 *to record*，再点音标核对重音。<br>
+  The mark **ˈ** comes just before the stressed syllable. Say *a record* and *to record*, then play each recording to check your stress.
 
 ## 常见问题 · FAQ
 
@@ -76,8 +84,8 @@ A ready translator shows the result directly. If [on-device translation](https:/
 Coverage varies by entry. Choose **Full entry** to read the original page.
 
 **查词记录会保存吗？ · Are lookups saved?**<br>
-点击「释义」时才向牛津网站请求词条。扩展只在当前页面的内存中缓存结果，刷新后清空。<br>
-The extension requests an entry from Oxford when you expand it. Results stay in page memory until you refresh or close the page.
+首次点「释义」或喇叭时，扩展会向牛津网站请求对应词条。音标和释义共用这次请求。缓存只保留在当前页面的内存中，刷新后清空。<br>
+Clicking **Meaning** or a speaker fetches the linked entry from Oxford. IPA and definitions share that request. Results stay in page memory until you refresh or close the page.
 
 [更新记录 · Releases](https://github.com/unumbrela/oxford-wordlist/releases) · [反馈 · Issues](https://github.com/unumbrela/oxford-wordlist/issues) · [隐私 · Privacy](PRIVACY.md) · [开发 · Development](docs/development.md) · [MIT](LICENSE)
 

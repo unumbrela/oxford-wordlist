@@ -79,6 +79,38 @@
     return control;
   }
 
+  // The list uses relative URLs and the entry can use absolute URLs.
+  function audioFile(path) {
+    return (path || '').split(/[?#]/, 1)[0].split('/').pop();
+  }
+
+  function showIPA(row, phonetics) {
+    if (!row.isConnected || row.querySelector(':scope > .owl-pronunciations')) return;
+    const controls = row.querySelector(':scope > div');
+    const group = el('span', 'pronunciations');
+    group.lang = language;
+    group.translate = false;
+    for (const accent of ['uk', 'us']) {
+      const variants = phonetics[accent];
+      if (!variants.length) continue;
+      const speaker = controls.querySelector('.sound.pron-' + accent);
+      const file = audioFile(speaker?.getAttribute('data-src-mp3'));
+      const match = file && variants.find(item => audioFile(item.audio) === file);
+      // Only offer replay when the list actually plays this variant.
+      const {ipa} = match || variants[0];
+      const uk = accent === 'uk';
+      const label = t(uk ? 'playBritish' : 'playAmerican', ipa);
+      const item = match ? button('ipa', '', label, () => speaker.click()) : el('span', 'ipa');
+      if (match) item.title = label;
+      item.classList.add('owl-ipa-' + accent);
+      const transcription = el('span', 'ipa-text', ipa);
+      transcription.lang = uk ? 'en-GB' : 'en-US';
+      item.append(el('span', 'accent', t(uk ? 'british' : 'american')), transcription);
+      group.append(item);
+    }
+    if (group.childElementCount) controls.after(group);
+  }
+
   function fullEntry(url) {
     const link = el('a', 'source', t('fullEntry'));
     link.href = url;
@@ -256,7 +288,17 @@
     addGloss(card, row);
     try {
       const entry = await lookup(url);
-      if (card.isConnected) renderCard(card, entry, url, row);
+      showIPA(row, entry.phonetics);
+      if (!card.isConnected) return;
+      if (entry.senses.length) {
+        renderCard(card, entry, url, row);
+      } else {
+        // Some headwords have audio and a cross-reference only.
+        const note = el('div', 'notice', t('missingEntry'));
+        note.append(fullEntry(url));
+        card.replaceChildren(note);
+        addGloss(card, row);
+      }
     } catch (error) {
       if (!card.isConnected) return;
       let message = 'networkError';
@@ -308,6 +350,11 @@
     toggle.lang = language;
     toggle.setAttribute('aria-expanded', 'false');
     controls.prepend(toggle);
+    // Let Oxford play immediately, even if the entry request fails.
+    controls.addEventListener('click', event => {
+      if (!event.target.closest('.sound') || row.querySelector(':scope > .owl-pronunciations')) return;
+      lookup(url).then(entry => showIPA(row, entry.phonetics)).catch(() => {});
+    }, true);
   }
 
   // The site filters its pre-rendered rows with .hidden. Keep its search,

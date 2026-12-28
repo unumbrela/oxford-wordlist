@@ -1,6 +1,6 @@
 {
   "extensionName": {"message": "Oxford Wordlist · Definitions and Examples"},
-  "extensionDescription": {"message": "Read English definitions, Chinese glosses, examples and collocations in the Oxford 3000 and 5000 word lists."},
+  "extensionDescription": {"message": "See UK and US IPA, English definitions, Chinese glosses, examples and collocations in the Oxford 3000 and 5000 word lists."},
   "language": {"message": "en"},
   "open": {"message": "Meaning"},
   "close": {"message": "Close"},
@@ -39,5 +39,9 @@
   "translating": {"message": "Translating this sense…"},
   "retryTranslation": {"message": "Retry translation"},
   "translationFailed": {"message": "Chrome could not translate this sense."},
-  "downloadingPack": {"message": "Downloading language pack… $PERCENT$%", "placeholders": {"percent": {"content": "$1"}}}
+  "downloadingPack": {"message": "Downloading language pack… $PERCENT$%", "placeholders": {"percent": {"content": "$1"}}},
+  "british": {"message": "UK"},
+  "american": {"message": "US"},
+  "playBritish": {"message": "Play British pronunciation $IPA$", "placeholders": {"ipa": {"content": "$1"}}},
+  "playAmerican": {"message": "Play American pronunciation $IPA$", "placeholders": {"ipa": {"content": "$1"}}}
 }

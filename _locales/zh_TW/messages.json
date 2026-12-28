@@ -1,6 +1,6 @@
 {
   "extensionName": {"message": "牛津詞表 · 釋義與例句"},
-  "extensionDescription": {"message": "在牛津 3000 和 5000 詞表裡查看英文釋義、中文簡釋、例句和搭配，結合語境理解單字。"},
+  "extensionDescription": {"message": "在牛津 3000 和 5000 詞表裡對照英美音標聽發音，查看英文釋義、中文簡釋、例句和搭配。"},
   "language": {"message": "zh-TW"},
   "open": {"message": "釋義"},
   "close": {"message": "收起"},
@@ -39,5 +39,9 @@
   "translating": {"message": "正在翻譯此義項…"},
   "retryTranslation": {"message": "重新翻譯"},
   "translationFailed": {"message": "Chrome 暫時無法翻譯此義項。"},
-  "downloadingPack": {"message": "正在下載語言套件… $PERCENT$%", "placeholders": {"percent": {"content": "$1"}}}
+  "downloadingPack": {"message": "正在下載語言套件… $PERCENT$%", "placeholders": {"percent": {"content": "$1"}}},
+  "british": {"message": "英"},
+  "american": {"message": "美"},
+  "playBritish": {"message": "播放英式發音 $IPA$", "placeholders": {"ipa": {"content": "$1"}}},
+  "playAmerican": {"message": "播放美式發音 $IPA$", "placeholders": {"ipa": {"content": "$1"}}}
 }

@@ -12,6 +12,18 @@ function readOxfordEntry(html) {
   const values = (root, selector) => unique(all(root, selector).map(text));
   const sentence = value => /[.?!…][’”"')\]]*$/.test(value);
 
+  // Headword audio is separate from verb forms, related words and idioms.
+  // Multiple .phon values can share an accent (e.g. weak and strong forms).
+  const top = entry.querySelector(':scope > .top-container .webtop > .phonetics');
+  function pronunciations(region) {
+    if (!top) return [];
+    return all(top, ':scope > .' + region + ' > .phon').map(phon => ({
+      ipa: text(phon),
+      audio: phon.previousElementSibling?.getAttribute('data-src-mp3') || ''
+    })).filter(item => item.ipa);
+  }
+  const phonetics = { uk: pronunciations('phons_br'), us: pronunciations('phons_n_am') };
+
   function readExamples(sense) {
     const examples = new Map();
     const nodes = all(sense, ':scope > .examples .x, .unbox[unbox="extra_examples"] .unx');
@@ -69,6 +81,6 @@ function readOxfordEntry(html) {
       collocations: readCollocations(sense)
     });
   }
-  if (!senses.length) return null;
-  return { pos: values(entry, ':scope > .top-container .webtop > .pos').join(', '), senses };
+  if (!senses.length && !phonetics.uk.length && !phonetics.us.length) return null;
+  return { pos: values(entry, ':scope > .top-container .webtop > .pos').join(', '), senses, phonetics };
 }
