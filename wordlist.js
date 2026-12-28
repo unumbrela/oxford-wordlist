@@ -1,0 +1,236 @@
+(() => {
+  'use strict';
+  const panel = document.getElementById('wordlistsContentPanel');
+  if (!panel || panel.hasAttribute('data-owl-ready')) return;
+  panel.setAttribute('data-owl-ready', '');
+
+  const cache = new Map();
+  let nextId = 0;
+
+  // Follow the original link, including its part-of-speech suffix (record_1 vs record_2).
+  function entryURL(row) {
+    const link = row.querySelector(':scope > a[href]');
+    if (!link) return null;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || !/^\/(us\/)?definition\/english\/[\w-]+\/?$/.test(url.pathname)) return null;
+    return url.origin + url.pathname;
+  }
+
+  async function requestEntry(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, { mode: 'same-origin', signal: controller.signal });
+      if (!response.ok) {
+        const limited = [403, 429].includes(response.status);
+        throw new Error(limited ? 'restricted' : 'http');
+      }
+      const entry = readOxfordEntry(await response.text());
+      if (!entry) throw new Error('unrecognized');
+      return entry;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Cache promises as well as results, so two clicks share one request.
+  function lookup(url) {
+    if (cache.has(url)) return cache.get(url);
+    const task = requestEntry(url).catch(error => {
+      if (cache.get(url) === task) cache.delete(url);
+      throw error;
+    });
+    if (cache.size >= 64) cache.delete(cache.keys().next().value);
+    cache.set(url, task);
+    return task;
+  }
+
+  function el(tag, name, text) {
+    const node = document.createElement(tag);
+    node.className = 'owl-' + name;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function button(name, text, label, action) {
+    const control = el('button', name, text);
+    control.type = 'button';
+    control.setAttribute('aria-label', label);
+    control.addEventListener('click', action);
+    return control;
+  }
+
+  function fullEntry(url) {
+    const link = el('a', 'source', '完整词条 ↗');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
+
+  function field(container, title, lines, maxVisible) {
+    if (!lines.length) return;
+    const row = el('div', 'field');
+    const body = el('div', 'body');
+    body.lang = 'en';
+    body.append(...lines);
+    row.append(el('span', 'label', title), body);
+    if (lines.length > maxVisible) {
+      const more = button('more', '', '更多' + title, () => toggle(more.getAttribute('aria-expanded') !== 'true'));
+      const toggle = open => {
+        for (const line of lines.slice(maxVisible)) line.hidden = !open;
+        more.setAttribute('aria-expanded', String(open));
+        more.textContent = open ? '收起' + title : '更多' + title + ' (' + (lines.length - maxVisible) + ')';
+        more.setAttribute('aria-label', more.textContent);
+      };
+      more.lang = 'zh-CN';
+      toggle(false);
+      body.append(more);
+    }
+    container.append(row);
+  }
+
+  function exampleLine({line, highlights}) {
+    const example = el('div', 'example');
+    let cursor = 0;
+    for (const phrase of highlights) {
+      const start = line.indexOf(phrase, cursor);
+      if (start === -1) continue;
+      example.append(line.slice(cursor, start), el('strong', 'emphasis', phrase));
+      cursor = start + phrase.length;
+    }
+    example.append(line.slice(cursor));
+    return example;
+  }
+
+  function collocationLine({label, items}) {
+    const group = el('div', 'group');
+    if (label) group.append(el('span', 'group-name', label));
+    group.append(el('span', 'items', items.join('  ·  ')));
+    return group;
+  }
+
+  function renderCard(card, entry, url, row) {
+    const {senses, pos} = entry;
+    const header = el('div', 'header');
+    const count = el('span', 'count');
+    const meta = el('span', 'meta');
+    const content = el('div', 'content');
+    let index = Number(row.dataset.owlIndex) || 0;
+    const prev = button('prev', '', '上一义项', () => show(index - 1));
+    const next = button('next', '', '下一义项', () => show(index + 1));
+    if (senses.length > 1) header.append(prev, count, next);
+    else header.append(count);
+    header.append(meta, fullEntry(url));
+    card.replaceChildren(header, content);
+
+    function show(n) {
+      index = Math.max(0, Math.min(n, senses.length - 1));
+      row.dataset.owlIndex = String(index);
+      const sense = senses[index];
+      const focused = document.activeElement;
+      prev.disabled = index === 0;
+      next.disabled = index === senses.length - 1;
+      if (focused === prev && prev.disabled) next.focus({ preventScroll: true });
+      if (focused === next && next.disabled) prev.focus({ preventScroll: true });
+      count.textContent = senses.length > 1 ? '义项 ' + (index + 1) + ' / ' + senses.length : '英文释义';
+      // A small number of Oxford links cover multiple parts of speech.
+      const sharedPOS = pos && pos !== row.querySelector('.pos')?.textContent.trim() ? pos : '';
+      meta.textContent = [sense.level, sharedPOS, sense.usage].filter(Boolean).join('  ·  ');
+      meta.lang = 'en';
+      const def = el('div', 'definition', sense.definition);
+      def.lang = 'en';
+      content.replaceChildren();
+      if (sense.idiom) {
+        const expression = el('div', 'pattern', sense.idiom);
+        expression.lang = 'en';
+        content.append(expression);
+      }
+      content.append(def);
+      field(content, '用法', sense.patterns.map(t => el('div', 'pattern', t)), 2);
+      field(content, sense.examples.hasSentences ? '例句' : '示例', sense.examples.lines.map(exampleLine), 2);
+      field(content, '搭配', sense.collocations.map(collocationLine), 2);
+    }
+    show(index);
+  }
+
+  function reveal(row) {
+    // Only adjust the reading position if the clicked word is still in view.
+    const rect = row.getBoundingClientRect();
+    const bounds = panel.getBoundingClientRect();
+    const top = Math.max(bounds.top, 0);
+    const bottom = Math.min(bounds.bottom, window.innerHeight);
+    if (rect.top + 40 < top || rect.top >= bottom || rect.bottom <= bottom) return;
+    row.scrollIntoView({ block: rect.height > bottom - top ? 'start' : 'nearest' });
+  }
+
+  async function load(card, row, url) {
+    card.setAttribute('aria-busy', 'true');
+    card.replaceChildren(el('div', 'notice', '正在读取牛津词条…'));
+    try {
+      const entry = await lookup(url);
+      if (card.isConnected) renderCard(card, entry, url, row);
+    } catch (error) {
+      if (!card.isConnected) return;
+      let message = '暂时无法读取词条，请检查网络后重试。';
+      if (error.name === 'AbortError') message = '读取超时，请稍后重试。';
+      if (error.message === 'restricted') message = '牛津暂时限制了访问，请稍后再试或打开完整词条。';
+      if (error.message === 'unrecognized') message = '未找到可展示的释义，请打开完整词条查看。';
+      const note = el('div', 'notice', message);
+      const retry = button('more', '重试', '重试', () => load(card, row, url));
+      note.append(retry, fullEntry(url));
+      card.replaceChildren(note);
+    } finally {
+      card.setAttribute('aria-busy', 'false');
+      if (card.isConnected) reveal(row);
+    }
+  }
+
+  function enhance(row) {
+    const controls = row.querySelector(':scope > div');
+    if (!controls || controls.querySelector('.owl-toggle')) return;
+    const url = entryURL(row);
+    if (!url) return;
+    const word = row.dataset.hw + ' ' + row.querySelector('.pos')?.textContent.trim();
+    const label = word + ' 的释义、例句和搭配';
+    const toggle = button('toggle', '释义', '查看 ' + label, () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      toggle.setAttribute('aria-label', (open ? '查看 ' : '收起 ') + label);
+      toggle.textContent = open ? '释义' : '收起';
+      row.classList.toggle('owl-open', !open);
+      if (open) {
+        row.querySelector(':scope > .owl-card')?.remove();
+        toggle.removeAttribute('aria-controls');
+        return;
+      }
+      const card = el('section', 'card');
+      card.id = 'owl-card-' + ++nextId;
+      card.lang = 'zh-CN';
+      card.setAttribute('aria-label', word + ' 释义');
+      card.setAttribute('aria-live', 'polite');
+      card.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        toggle.click();
+        toggle.focus();
+      });
+      toggle.setAttribute('aria-controls', card.id);
+      row.append(card);
+      load(card, row, url);
+    });
+    toggle.lang = 'zh-CN';
+    toggle.setAttribute('aria-expanded', 'false');
+    controls.prepend(toggle);
+  }
+
+  // The site filters its pre-rendered rows with .hidden. Keep its search,
+  // which expects every li to carry data-hw, and its sound controls intact.
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      enhance(target);
+    }
+  }, { rootMargin: '500px 0px', scrollMargin: '500px 0px' });
+  for (const row of panel.querySelectorAll('li[data-hw]')) observer.observe(row);
+})();

@@ -1,0 +1,191 @@
+/* Keep site styles and controls outside the word list untouched. */
+#wordlistsContentPanel[data-owl-ready] {
+  --owl-blue: #174e99;
+  --owl-ink: #162e50;
+  --owl-muted: #536886;
+  --owl-ui: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  container-type: inline-size;
+}
+#wordlistsContentPanel li[data-hw]::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+#wordlistsContentPanel li.owl-open {
+  background: #f3f8ff;
+  box-shadow: inset 3px 0 #3374c9;
+}
+#wordlistsContentPanel :is(button.owl-toggle, .owl-card button) {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--owl-blue);
+  font: 600 13px/1.4 var(--owl-ui);
+  letter-spacing: normal;
+  background: transparent;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  padding: 0 7px;
+  margin: 0;
+  height: 28px;
+  min-width: 0;
+  box-shadow: none;
+  cursor: pointer;
+  vertical-align: middle;
+}
+#wordlistsContentPanel button.owl-toggle {
+  margin-right: 18px;
+  gap: 8px;
+  padding: 0 10px;
+}
+#wordlistsContentPanel button.owl-toggle[aria-expanded=true] {
+  background: #dfeeff;
+}
+#wordlistsContentPanel :is(button.owl-toggle, .owl-card button):hover:enabled {
+  background: #dcecff;
+  border-color: #adc9ec;
+}
+#wordlistsContentPanel :is(button.owl-toggle, .owl-card button, a.owl-source):focus-visible {
+  outline: 2px solid #1368d4;
+  outline-offset: 2px;
+}
+#wordlistsContentPanel :is(.owl-toggle, .owl-prev, .owl-next)::after {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+  transform: translateY(-2px) rotate(45deg);
+}
+#wordlistsContentPanel .owl-toggle[aria-expanded=true]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+#wordlistsContentPanel .owl-card {
+  display: block;
+  clear: both;
+  padding: 0 0 16px;
+  margin: 0;
+  font: 400 16px/1.42 var(--owl-ui);
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: var(--owl-ink);
+}
+#wordlistsContentPanel .owl-card [hidden] { display: none; }
+#wordlistsContentPanel :is(.owl-header, .owl-notice) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid #d7e5f6;
+  padding-top: 12px;
+  color: var(--owl-muted);
+  font: 400 14px/1.4 var(--owl-ui);
+}
+#wordlistsContentPanel .owl-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--owl-blue);
+  padding: 0 2px;
+}
+#wordlistsContentPanel .owl-meta {
+  margin: 0 4px;
+  white-space: pre-wrap;
+}
+#wordlistsContentPanel .owl-card button:is(.owl-prev, .owl-next) {
+  background: white;
+  border-color: #bed3ed;
+  width: 28px;
+}
+#wordlistsContentPanel .owl-card button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+#wordlistsContentPanel .owl-prev::after { transform: translateX(1px) rotate(135deg); }
+#wordlistsContentPanel .owl-next::after { transform: translateX(-1px) rotate(-45deg); }
+#wordlistsContentPanel li .owl-card a.owl-source {
+  color: var(--owl-blue);
+  padding: 3px;
+  display: inline-block;
+  min-width: 0;
+  max-width: none;
+  white-space: nowrap;
+  font: 500 13px/1.4 var(--owl-ui);
+  margin: 0 0 0 auto;
+}
+#wordlistsContentPanel li .owl-card a.owl-source:hover { text-decoration: underline; }
+#wordlistsContentPanel .owl-definition {
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.38;
+  margin: 10px 0 12px;
+}
+#wordlistsContentPanel .owl-field {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  margin-top: 10px;
+}
+#wordlistsContentPanel .owl-label {
+  font: 600 13px/23px var(--owl-ui);
+  color: var(--owl-muted);
+}
+#wordlistsContentPanel .owl-pattern {
+  font-weight: 600;
+  color: #0b6567;
+}
+#wordlistsContentPanel .owl-content > .owl-pattern { margin-top: 10px; }
+#wordlistsContentPanel .owl-example {
+  position: relative;
+  padding-left: 13px;
+}
+#wordlistsContentPanel .owl-example::before {
+  content: "";
+  position: absolute;
+  top: .6em;
+  left: 0;
+  border-radius: 50%;
+  background: #829ebd;
+  width: 4px;
+  height: 4px;
+}
+#wordlistsContentPanel .owl-example + .owl-example { margin-top: 4px; }
+#wordlistsContentPanel .owl-emphasis {
+  font-weight: 600;
+  color: #075f63;
+  background: #d8f1ec;
+  border-radius: 3px;
+}
+#wordlistsContentPanel .owl-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  margin-bottom: 3px;
+}
+#wordlistsContentPanel .owl-group-name {
+  font-size: 14px;
+  line-height: 1.5;
+  background: #e3ecfa;
+  color: #264f85;
+  border-radius: 4px;
+  padding: 0 6px;
+}
+#wordlistsContentPanel .owl-items { white-space: pre-wrap; }
+#wordlistsContentPanel .owl-card button.owl-more {
+  margin: 3px 0 0 -5px;
+  height: 24px;
+  padding: 0 4px;
+  font-weight: 500;
+}
+@container (max-width: 520px) {
+  #wordlistsContentPanel button.owl-toggle {
+    gap: 4px;
+    margin-right: 5px;
+    padding: 0 5px;
+  }
+  #wordlistsContentPanel .owl-card { font-size: 15px; }
+  #wordlistsContentPanel .owl-definition { font-size: 17px; }
+  #wordlistsContentPanel .owl-field { grid-template-columns: 38px 1fr; }
+}
