@@ -1,8 +1,18 @@
 // Run with node --test tests/smoke.cjs after installing playwright-core and Chromium.
 const assert = require('node:assert/strict');
+const { cpSync, mkdtempSync, rmSync, writeFileSync } = require('node:fs');
+const { tmpdir } = require('node:os');
 const { resolve } = require('node:path');
 const { test } = require('node:test');
 const { chromium } = require('playwright-core');
+const manifest = require('../manifest.json');
+
+const root = resolve(__dirname, '..');
+const labels = {
+  en: ['Meaning', 'Full entry ↗'],
+  zh_CN: ['释义', '完整词条 ↗'],
+  zh_TW: ['釋義', '完整詞條 ↗']
+};
 
 const site = 'https://www.oxfordlearnersdictionaries.com';
 const list = '/us/wordlists/oxford3000-5000';
@@ -24,14 +34,32 @@ const nounEntry = entry(
 );
 const verbEntry = entry(['to put a seed in soil', 'We plant beans by the blue gate.']);
 
-test('MV3 loads on demand, switches senses and retries a different part of speech', async t => {
-  const extension = resolve(__dirname, '..');
-  const context = await chromium.launchPersistentContext('', {
+// Chromium's --lang flag does not control the extension UI on every OS.
+// Exercise each real catalog by making it the only fallback in a temporary copy.
+function singleLocaleCopy(dir, locale) {
+  const scripts = manifest.content_scripts.flatMap(script => [...script.js, ...script.css]);
+  for (const file of [...scripts, 'icons', '_locales/' + locale]) {
+    cpSync(resolve(root, file), resolve(dir, file), { recursive: true });
+  }
+  writeFileSync(resolve(dir, 'manifest.json'), JSON.stringify({ ...manifest, default_locale: locale }));
+}
+
+async function openWordlist(t, locale) {
+  const extension = locale ? mkdtempSync(resolve(tmpdir(), 'wordlist-test-')) : root;
+  let context;
+  t.after(async () => {
+    try {
+      await context?.close();
+    } finally {
+      if (locale) rmSync(extension, { recursive: true, force: true });
+    }
+  });
+  if (locale) singleLocaleCopy(extension, locale);
+  context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     headless: true,
     args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`]
   });
-  t.after(() => context.close());
   context.setDefaultTimeout(5000);
   const lookups = [];
   await context.route('**/*', route => {
@@ -53,8 +81,36 @@ test('MV3 loads on demand, switches senses and retries a different part of speec
   const v = page.locator('li[data-hw]').last();
   const toggle = n.locator('.owl-toggle');
   await toggle.waitFor();
+  return { page, n, v, toggle, lookups };
+}
+
+test('MV3 follows Chrome, loads on demand, switches senses and retries a different part of speech', async t => {
+  assert.equal(manifest.default_locale, 'en');
+  const { page, n, v, toggle, lookups } = await openWordlist(t);
+  // Read Chrome's actual UI language in the extension's isolated world.
+  const session = await page.context().newCDPSession(page);
+  let contextId;
+  session.on('Runtime.executionContextCreated', ({ context }) => {
+    if (context.origin.startsWith('chrome-extension://')) contextId = context.id;
+  });
+  await session.send('Runtime.enable');
+  assert.ok(contextId);
+  const { result } = await session.send('Runtime.evaluate', {
+    contextId,
+    expression: '[chrome.i18n.getUILanguage(), chrome.runtime.getManifest().name]',
+    returnByValue: true
+  });
+  const [language, name] = result.value;
+  const code = language.replace('-', '_');
+  const locale = labels[code] ? code : 'en';
+  const [button, source] = labels[locale];
+  const catalog = require('../_locales/' + locale + '/messages.json');
+  assert.equal(name, catalog.extensionName.message);
+  t.diagnostic('Chrome UI ' + language + ' → ' + locale);
+  assert.equal(await toggle.innerText(), button);
   assert.deepEqual(lookups, []);
   await toggle.click();
+  assert.equal(await n.locator('.owl-source').innerText(), source);
   assert.equal(await n.locator('.owl-emphasis').innerText(), 'indoor plant');
   assert.equal(await n.locator('.owl-items').innerText(), 'indoor plant');
   await n.locator('.owl-next').click();
@@ -70,3 +126,17 @@ test('MV3 loads on demand, switches senses and retries a different part of speec
   assert.equal(await v.locator('.owl-source').getAttribute('href'), site + verb);
   assert.deepEqual(lookups, [noun, verb, verb]);
 });
+
+for (const [locale, [button, source]] of Object.entries(labels)) {
+  test('MV3 loads the ' + locale + ' catalog as its fallback', async t => {
+    const { n, toggle } = await openWordlist(t, locale);
+    assert.equal(await toggle.innerText(), button);
+    assert.match(await toggle.getAttribute('aria-label'), /plant/);
+    await toggle.click();
+    assert.equal(await n.locator('.owl-source').innerText(), source);
+    assert.equal(await n.locator('.owl-card').getAttribute('lang'), locale.replace('_', '-'));
+    assert.match(await n.locator('.owl-count').innerText(), /1.*2/);
+    assert.equal(await n.locator('.owl-definition').getAttribute('lang'), 'en');
+    assert.match(await n.locator('.owl-definition').innerText(), /fern/);
+  });
+}

@@ -127,6 +127,9 @@
   grid-template-columns: 44px 1fr;
   margin-top: 10px;
 }
+#wordlistsContentPanel .owl-card:lang(en) .owl-field {
+  grid-template-columns: 100px minmax(0, 1fr);
+}
 #wordlistsContentPanel .owl-label {
   font: 600 13px/23px var(--owl-ui);
   color: var(--owl-muted);
@@ -188,4 +191,5 @@
   #wordlistsContentPanel .owl-card { font-size: 15px; }
   #wordlistsContentPanel .owl-definition { font-size: 17px; }
   #wordlistsContentPanel .owl-field { grid-template-columns: 38px 1fr; }
+  #wordlistsContentPanel .owl-card:lang(en) .owl-field { grid-template-columns: minmax(0, 1fr); }
 }

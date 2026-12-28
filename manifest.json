@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "牛津词表 · 释义与例句",
-  "description": "在 Oxford 3000 和 5000 词表里按需展开牛津英文释义、用法、例句和常见搭配。",
-  "version": "1.0.0",
+  "name": "__MSG_extensionName__",
+  "description": "__MSG_extensionDescription__",
+  "version": "1.1.0",
+  "default_locale": "en",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",

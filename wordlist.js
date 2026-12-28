@@ -6,6 +6,8 @@
 
   const cache = new Map();
   let nextId = 0;
+  const t = (key, ...args) => chrome.i18n.getMessage(key, args.map(String));
+  const language = t('language');
 
   // Follow the original link, including its part-of-speech suffix (record_1 vs record_2).
   function entryURL(row) {
@@ -61,29 +63,30 @@
   }
 
   function fullEntry(url) {
-    const link = el('a', 'source', '完整词条 ↗');
+    const link = el('a', 'source', t('fullEntry'));
     link.href = url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     return link;
   }
 
-  function field(container, title, lines, maxVisible) {
+  function field(container, key, lines, maxVisible) {
     if (!lines.length) return;
     const row = el('div', 'field');
     const body = el('div', 'body');
     body.lang = 'en';
     body.append(...lines);
-    row.append(el('span', 'label', title), body);
+    row.append(el('span', 'label', t(key)), body);
     if (lines.length > maxVisible) {
-      const more = button('more', '', '更多' + title, () => toggle(more.getAttribute('aria-expanded') !== 'true'));
+      const expandLabel = t('more_' + key, lines.length - maxVisible);
+      const more = button('more', '', expandLabel, () => toggle(more.getAttribute('aria-expanded') !== 'true'));
       const toggle = open => {
         for (const line of lines.slice(maxVisible)) line.hidden = !open;
         more.setAttribute('aria-expanded', String(open));
-        more.textContent = open ? '收起' + title : '更多' + title + ' (' + (lines.length - maxVisible) + ')';
+        more.textContent = open ? t('less_' + key) : expandLabel;
         more.setAttribute('aria-label', more.textContent);
       };
-      more.lang = 'zh-CN';
+      more.lang = language;
       toggle(false);
       body.append(more);
     }
@@ -117,8 +120,8 @@
     const meta = el('span', 'meta');
     const content = el('div', 'content');
     let index = Number(row.dataset.owlIndex) || 0;
-    const prev = button('prev', '', '上一义项', () => show(index - 1));
-    const next = button('next', '', '下一义项', () => show(index + 1));
+    const prev = button('prev', '', t('previousSense'), () => show(index - 1));
+    const next = button('next', '', t('nextSense'), () => show(index + 1));
     if (senses.length > 1) header.append(prev, count, next);
     else header.append(count);
     header.append(meta, fullEntry(url));
@@ -133,7 +136,7 @@
       next.disabled = index === senses.length - 1;
       if (focused === prev && prev.disabled) next.focus({ preventScroll: true });
       if (focused === next && next.disabled) prev.focus({ preventScroll: true });
-      count.textContent = senses.length > 1 ? '义项 ' + (index + 1) + ' / ' + senses.length : '英文释义';
+      count.textContent = senses.length > 1 ? t('senseNumber', index + 1, senses.length) : t('oneSense');
       // A small number of Oxford links cover multiple parts of speech.
       const sharedPOS = pos && pos !== row.querySelector('.pos')?.textContent.trim() ? pos : '';
       meta.textContent = [sense.level, sharedPOS, sense.usage].filter(Boolean).join('  ·  ');
@@ -147,9 +150,9 @@
         content.append(expression);
       }
       content.append(def);
-      field(content, '用法', sense.patterns.map(t => el('div', 'pattern', t)), 2);
-      field(content, sense.examples.hasSentences ? '例句' : '示例', sense.examples.lines.map(exampleLine), 2);
-      field(content, '搭配', sense.collocations.map(collocationLine), 2);
+      field(content, 'usage', sense.patterns.map(text => el('div', 'pattern', text)), 2);
+      field(content, sense.examples.hasSentences ? 'examples' : 'phrases', sense.examples.lines.map(exampleLine), 2);
+      field(content, 'collocations', sense.collocations.map(collocationLine), 2);
     }
     show(index);
   }
@@ -166,18 +169,18 @@
 
   async function load(card, row, url) {
     card.setAttribute('aria-busy', 'true');
-    card.replaceChildren(el('div', 'notice', '正在读取牛津词条…'));
+    card.replaceChildren(el('div', 'notice', t('loading')));
     try {
       const entry = await lookup(url);
       if (card.isConnected) renderCard(card, entry, url, row);
     } catch (error) {
       if (!card.isConnected) return;
-      let message = '暂时无法读取词条，请检查网络后重试。';
-      if (error.name === 'AbortError') message = '读取超时，请稍后重试。';
-      if (error.message === 'restricted') message = '牛津暂时限制了访问，请稍后再试或打开完整词条。';
-      if (error.message === 'unrecognized') message = '未找到可展示的释义，请打开完整词条查看。';
-      const note = el('div', 'notice', message);
-      const retry = button('more', '重试', '重试', () => load(card, row, url));
+      let message = 'networkError';
+      if (error.name === 'AbortError') message = 'timeoutError';
+      if (error.message === 'restricted') message = 'accessError';
+      if (error.message === 'unrecognized') message = 'missingEntry';
+      const note = el('div', 'notice', t(message));
+      const retry = button('more', t('retry'), t('retry'), () => load(card, row, url));
       note.append(retry, fullEntry(url));
       card.replaceChildren(note);
     } finally {
@@ -191,13 +194,12 @@
     if (!controls || controls.querySelector('.owl-toggle')) return;
     const url = entryURL(row);
     if (!url) return;
-    const word = row.dataset.hw + ' ' + row.querySelector('.pos')?.textContent.trim();
-    const label = word + ' 的释义、例句和搭配';
-    const toggle = button('toggle', '释义', '查看 ' + label, () => {
+    const word = [row.dataset.hw, row.querySelector('.pos')?.textContent.trim()].filter(Boolean).join(' ');
+    const toggle = button('toggle', t('open'), t('openLabel', word), () => {
       const open = toggle.getAttribute('aria-expanded') === 'true';
       toggle.setAttribute('aria-expanded', String(!open));
-      toggle.setAttribute('aria-label', (open ? '查看 ' : '收起 ') + label);
-      toggle.textContent = open ? '释义' : '收起';
+      toggle.setAttribute('aria-label', t(open ? 'openLabel' : 'closeLabel', word));
+      toggle.textContent = t(open ? 'open' : 'close');
       row.classList.toggle('owl-open', !open);
       if (open) {
         row.querySelector(':scope > .owl-card')?.remove();
@@ -206,8 +208,8 @@
       }
       const card = el('section', 'card');
       card.id = 'owl-card-' + ++nextId;
-      card.lang = 'zh-CN';
-      card.setAttribute('aria-label', word + ' 释义');
+      card.lang = language;
+      card.setAttribute('aria-label', t('cardLabel', word));
       card.setAttribute('aria-live', 'polite');
       card.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
@@ -218,7 +220,7 @@
       row.append(card);
       load(card, row, url);
     });
-    toggle.lang = 'zh-CN';
+    toggle.lang = language;
     toggle.setAttribute('aria-expanded', 'false');
     controls.prepend(toggle);
   }

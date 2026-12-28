@@ -11,6 +11,8 @@ target = dist / "oxford-wordlist.zip"
 
 # Ship only runtime files and the license. Exclude developer files and local data.
 files = {"manifest.json", "LICENSE", *manifest["icons"].values()}
+for locale in ("en", "zh_CN", "zh_TW"):
+    files.add(f"_locales/{locale}/messages.json")
 for script in manifest["content_scripts"]:
     files.update(script["css"])
     files.update(script["js"])
