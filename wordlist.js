@@ -8,6 +8,23 @@
   let nextId = 0;
   const t = (key, ...args) => chrome.i18n.getMessage(key, args.map(String));
   const language = t('language');
+  const traditional = language === 'zh-TW';
+  const chinese = traditional ? 'zh-Hant' : 'zh-Hans';
+  const translator = createSenseTranslator(traditional ? 'zh-Hant' : 'zh');
+  const translations = new WeakMap();
+
+  function headword(row) {
+    // The site's data-hw attribute folds March and march into the same key.
+    return row.querySelector(':scope > a')?.textContent.trim() || row.dataset.hw;
+  }
+
+  function wordGloss(row) {
+    const word = headword(row);
+    const pos = row.querySelector(':scope > .pos')?.textContent.trim();
+    const entry = chineseGlossary[word]?.[pos] ?? chineseGlossary[word.toLowerCase()]?.[pos];
+    const text = Array.isArray(entry) ? entry[traditional ? 1 : 0] : entry;
+    return typeof text === 'string' ? text : '';
+  }
 
   // Follow the original link, including its part-of-speech suffix (record_1 vs record_2).
   function entryURL(row) {
@@ -68,6 +85,70 @@
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     return link;
+  }
+
+  function chineseLine(key, text) {
+    const line = el('div', 'zh-line');
+    const value = el('span', 'zh-text', text);
+    value.lang = chinese;
+    line.append(el('span', 'zh-label', t(key)), value);
+    return line;
+  }
+
+  // The local dictionary groups meanings by part of speech. It does not
+  // share Oxford's sense numbering, so never index it with the sense number.
+  function addGloss(container, row) {
+    const gloss = wordGloss(row);
+    if (!gloss) return;
+    const line = chineseLine('chineseGloss', gloss);
+    line.title = t('glossHint');
+    container.append(line);
+  }
+
+  function addTranslation(container, sense) {
+    // Each render owns a fresh target. A late translation can never replace
+    // the current sense after navigation, even on A → B → A.
+    const slot = el('div', 'translation');
+    container.append(slot);
+
+    function display(text) {
+      slot.replaceChildren(chineseLine('senseTranslation', text));
+    }
+
+    function offer(retry) {
+      const label = t(retry ? 'retryTranslation' : 'translateSense');
+      const action = button('translate', label, label, () => run(true));
+      const hint = el('span', 'translate-hint', t(retry ? 'translationFailed' : 'languagePack'));
+      slot.replaceChildren(action, hint);
+    }
+
+    async function run(fromClick) {
+      const status = el('span', 'translate-hint', t(fromClick ? 'preparingTranslation' : 'translating'));
+      slot.replaceChildren(status);
+      try {
+        const text = await translator.translate(sense.definition, progress => {
+          if (status.isConnected) {
+            status.textContent = progress < 100 ? t('downloadingPack', progress) : t('translating');
+          }
+        });
+        if (!/\p{Script=Han}/u.test(text)) throw new Error('No Chinese text');
+        translations.set(sense, text);
+        if (slot.isConnected) display(text);
+      } catch {
+        if (slot.isConnected) offer(true);
+      }
+    }
+
+    if (translations.has(sense)) {
+      display(translations.get(sense));
+      return;
+    }
+    translator.availability().then(state => {
+      if (!slot.isConnected) return;
+      if (state === 'available' || state === 'downloading') run(false);
+      else if (state === 'downloadable') offer(false);
+      else slot.remove();
+    });
   }
 
   function field(container, key, lines, maxVisible) {
@@ -150,6 +231,8 @@
         content.append(expression);
       }
       content.append(def);
+      addGloss(content, row);
+      addTranslation(content, sense);
       field(content, 'usage', sense.patterns.map(text => el('div', 'pattern', text)), 2);
       field(content, sense.examples.hasSentences ? 'examples' : 'phrases', sense.examples.lines.map(exampleLine), 2);
       field(content, 'collocations', sense.collocations.map(collocationLine), 2);
@@ -170,6 +253,7 @@
   async function load(card, row, url) {
     card.setAttribute('aria-busy', 'true');
     card.replaceChildren(el('div', 'notice', t('loading')));
+    addGloss(card, row);
     try {
       const entry = await lookup(url);
       if (card.isConnected) renderCard(card, entry, url, row);
@@ -183,6 +267,7 @@
       const retry = button('more', t('retry'), t('retry'), () => load(card, row, url));
       note.append(retry, fullEntry(url));
       card.replaceChildren(note);
+      addGloss(card, row);
     } finally {
       card.setAttribute('aria-busy', 'false');
       if (card.isConnected) reveal(row);
@@ -194,7 +279,7 @@
     if (!controls || controls.querySelector('.owl-toggle')) return;
     const url = entryURL(row);
     if (!url) return;
-    const word = [row.dataset.hw, row.querySelector('.pos')?.textContent.trim()].filter(Boolean).join(' ');
+    const word = [headword(row), row.querySelector('.pos')?.textContent.trim()].filter(Boolean).join(' ');
     const toggle = button('toggle', t('open'), t('openLabel', word), () => {
       const open = toggle.getAttribute('aria-expanded') === 'true';
       toggle.setAttribute('aria-expanded', String(!open));

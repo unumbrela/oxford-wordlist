@@ -1,6 +1,6 @@
 // Run with node --test tests/smoke.cjs after installing playwright-core and Chromium.
 const assert = require('node:assert/strict');
-const { cpSync, mkdtempSync, rmSync, writeFileSync } = require('node:fs');
+const { cpSync, mkdtempSync, rmSync, writeFileSync, readFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { resolve } = require('node:path');
 const { test } = require('node:test');
@@ -44,7 +44,7 @@ function singleLocaleCopy(dir, locale) {
   writeFileSync(resolve(dir, 'manifest.json'), JSON.stringify({ ...manifest, default_locale: locale }));
 }
 
-async function openWordlist(t, locale) {
+async function openWordlist(t, locale, simulateTranslation = false) {
   const extension = locale ? mkdtempSync(resolve(tmpdir(), 'wordlist-test-')) : root;
   let context;
   t.after(async () => {
@@ -55,6 +55,30 @@ async function openWordlist(t, locale) {
     }
   });
   if (locale) singleLocaleCopy(extension, locale);
+  if (simulateTranslation) {
+    assert.notEqual(extension, root);
+    // Inject test data only into the temporary extension's isolated world.
+    const file = resolve(extension, 'sense-translation.js');
+    const mock = `
+      Object.defineProperty(globalThis, 'Translator', { value: {
+        availability: async () => 'downloadable',
+        async create() {
+          if (!navigator.userActivation.isActive) throw new Error('No user activation');
+          return {
+            async translate(text) {
+              if (text.includes('fern')) {
+                await new Promise(resolve => document.addEventListener('finish-first', resolve, {once: true}));
+                return '蕨类等植物';
+              }
+              if (text.includes('goods')) return '生产商品的建筑';
+              throw new Error('Failed');
+            }
+          };
+        }
+      } });
+    `;
+    writeFileSync(file, mock + readFileSync(file, 'utf8'));
+  }
   context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     headless: true,
@@ -111,6 +135,7 @@ test('MV3 follows Chrome, loads on demand, switches senses and retries a differe
   assert.deepEqual(lookups, []);
   await toggle.click();
   assert.equal(await n.locator('.owl-source').innerText(), source);
+  assert.match(await n.locator('.owl-zh-text').first().innerText(), /植物/);
   assert.equal(await n.locator('.owl-emphasis').innerText(), 'indoor plant');
   assert.equal(await n.locator('.owl-items').innerText(), 'indoor plant');
   await n.locator('.owl-next').click();
@@ -121,6 +146,8 @@ test('MV3 follows Chrome, loads on demand, switches senses and retries a differe
   assert.deepEqual(lookups, [noun]);
 
   await v.locator('.owl-toggle').click();
+  await v.locator('.owl-notice button').waitFor();
+  assert.match(await v.locator('.owl-zh-text').innerText(), /[种種]植/);
   await v.locator('.owl-notice button').click();
   assert.match(await v.locator('.owl-definition').innerText(), /seed/);
   assert.equal(await v.locator('.owl-source').getAttribute('href'), site + verb);
@@ -138,5 +165,25 @@ for (const [locale, [button, source]] of Object.entries(labels)) {
     assert.match(await n.locator('.owl-count').innerText(), /1.*2/);
     assert.equal(await n.locator('.owl-definition').getAttribute('lang'), 'en');
     assert.match(await n.locator('.owl-definition').innerText(), /fern/);
+    const glossary = n.locator('.owl-zh-text').first();
+    assert.equal(await glossary.getAttribute('lang'), locale === 'zh_TW' ? 'zh-Hant' : 'zh-Hans');
+    assert.ok((await glossary.innerText()).includes(locale === 'zh_TW' ? '工廠' : '工厂'));
   });
 }
+
+test('Chinese glosses stay visible and a delayed sense translation cannot replace a newer one', async t => {
+  const { page, n, v, toggle } = await openWordlist(t, 'zh_CN', true);
+  await toggle.click();
+  const meaning = n.locator('.owl-translation .owl-zh-text');
+  await n.locator('.owl-translate').click();
+  await n.locator('.owl-next').click();
+  assert.equal(await meaning.innerText(), '生产商品的建筑');
+  await page.evaluate(() => document.dispatchEvent(new Event('finish-first')));
+  assert.equal(await meaning.innerText(), '生产商品的建筑');
+  await n.locator('.owl-prev').click();
+  assert.equal(await meaning.innerText(), '蕨类等植物');
+  await v.locator('.owl-toggle').click();
+  await v.locator('.owl-notice button').click();
+  assert.equal(await v.locator('.owl-translate').innerText(), '重新翻译');
+  assert.match(await v.locator('.owl-zh-text').first().innerText(), /种植/);
+});

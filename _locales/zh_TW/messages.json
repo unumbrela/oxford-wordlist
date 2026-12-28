@@ -1,6 +1,6 @@
 {
   "extensionName": {"message": "牛津詞表 · 釋義與例句"},
-  "extensionDescription": {"message": "在 Oxford 3000 和 5000 詞表裡查看英文釋義、例句和常見搭配，學會在語境中用詞。"},
+  "extensionDescription": {"message": "在牛津 3000 和 5000 詞表裡查看英文釋義、中文簡釋、例句和搭配，結合語境理解單字。"},
   "language": {"message": "zh-TW"},
   "open": {"message": "釋義"},
   "close": {"message": "收起"},
@@ -29,5 +29,15 @@
   "networkError": {"message": "暫時無法讀取詞條，請檢查網路後重試。"},
   "timeoutError": {"message": "讀取逾時，請稍後重試。"},
   "accessError": {"message": "牛津暫時限制了存取，請稍後再試或開啟完整詞條。"},
-  "missingEntry": {"message": "找不到可顯示的釋義，請開啟完整詞條查看。"}
+  "missingEntry": {"message": "找不到可顯示的釋義，請開啟完整詞條查看。"},
+  "chineseGloss": {"message": "中文簡釋"},
+  "glossHint": {"message": "目前詞性的常見含義，可能涵蓋多個義項。"},
+  "senseTranslation": {"message": "義項機譯"},
+  "translateSense": {"message": "翻譯此義項"},
+  "languagePack": {"message": "首次使用時 Chrome 可能需要下載語言套件。"},
+  "preparingTranslation": {"message": "正在準備本機翻譯，首次使用可能需要一點時間…"},
+  "translating": {"message": "正在翻譯此義項…"},
+  "retryTranslation": {"message": "重新翻譯"},
+  "translationFailed": {"message": "Chrome 暫時無法翻譯此義項。"},
+  "downloadingPack": {"message": "正在下載語言套件… $PERCENT$%", "placeholders": {"percent": {"content": "$1"}}}
 }

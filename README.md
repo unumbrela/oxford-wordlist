@@ -2,9 +2,9 @@
 
 **[下载扩展 · Download ZIP](https://github.com/unumbrela/oxford-wordlist/releases/latest/download/oxford-wordlist.zip)**　·　[安装 · Install](#install)　·　[打开词表 · Open word list](https://www.oxfordlearnersdictionaries.com/us/wordlists/oxford3000-5000)　·　[English guide](README.en.md)
 
-想知道一个单词在句子里怎么用？这个 Chrome 扩展把英文释义、例句和常见搭配放在 **Oxford 3000 和 5000** 词表的单词下方。点开看用法，收起后接着学，不用来回切换页面。
+在 **Oxford 3000 和 5000** 词表里点开单词，先看中文简释，再读英文释义和例句。一个词有多种用法时，还可以翻译当前义项，看看它在这句话里是什么意思。
 
-Learn how to use a word in a sentence without losing your place in the **Oxford 3000 and 5000** lists. This Chrome extension puts definitions, examples and common word combinations right under each word.
+Learn English in the **Oxford 3000 and 5000** lists without losing your place. This Chrome extension shows a short Chinese gloss alongside English definitions, examples and collocations. On supported devices, Chrome can also translate the current definition into Chinese.
 
 ## Before · 原词表
 
@@ -15,10 +15,10 @@ Search for **record** to see the noun and verb, each with its level and pronunci
 
 ## After · 展开释义
 
-点名词旁的「释义」，就能看到 **keep a record of** 怎么用。动词行仍在下方，可以一起展开比较。<br>
-Click **Meaning** next to the noun to see **keep a record of** in a sentence. Expand the verb below it to compare the two uses.
+点名词旁的「释义」，中文简释会列出“记录、档案、纪录、唱片”等常见含义。读一读 **keep a record of** 所在的例句，试着选出最贴切的意思。<br>
+Click **Meaning** beside the noun. Which Chinese meaning fits **keep a record of** in the example? Expand the verb below it to compare the two uses.
 
-![After · 词表内展开释义、例句和搭配 / The expanded entry with examples and highlighted collocations](docs/after.png)
+![After · 词表内展开中英文释义、例句和搭配 / English definitions, Chinese meanings and examples](docs/after.png)
 
 <a name="install"></a>
 
@@ -39,6 +39,16 @@ After installation, refresh the list to start. You’ll need desktop Chrome and 
 **语言 · Language**　按钮和提示跟随 Chrome 界面语言，支持简体中文、繁体中文和英文。其他语言默认显示英文。词典内容保留英文原文。<br>
 Controls follow Chrome’s display language. Simplified and Traditional Chinese are supported, with English as the default for all other languages. Dictionary entries stay in English.
 
+## 两种中文提示 · Chinese study aids
+
+**中文简释 · Quick gloss**<br>
+默认显示这个词在当前词性下的常见含义。简释随插件安装，无需下载语言包。同一个词性下切换义项时，简释保持不变。繁体中文界面显示繁体，其他界面显示简体。<br>
+The extension includes a local glossary. It shows common meanings for the selected part of speech, so the gloss stays the same as you switch senses. Traditional Chinese is used with the Traditional Chinese interface, and Simplified Chinese elsewhere.
+
+**义项机译 · Translate one sense**<br>
+在支持本地翻译的 Chrome 中，点「翻译本义项」即可翻译正在阅读的英文释义。首次使用可能需要下载语言包。准备好后，切换义项时译文会跟着更新。机器翻译仅供参考，英文原文始终保留。<br>
+When supported, click **Translate this sense into Chinese**. Chrome may download a language pack the first time. Once ready, it translates the selected definition on your device and updates the translation as you change senses. Use the English text to check the result.
+
 ## 怎么学 · Study tips
 
 - **一词多义 · Compare meanings**<br>
@@ -57,6 +67,10 @@ Controls follow Chrome’s display language. Simplified and Traditional Chinese 
 下载新版并解压到原文件夹，在扩展管理页点击重新加载，再刷新词表。<br>
 Extract the new ZIP into the same folder, reload the extension in Chrome and refresh the word list.
 
+**没有翻译按钮怎么办？ · Where is the translation button?**<br>
+语言包就绪时会直接显示译文。若浏览器或设备不支持[本地翻译](https://developer.chrome.com/docs/ai/translator-api)，仍可使用中文简释、英文释义和例句。<br>
+A ready translator shows the result directly. If [on-device translation](https://developer.chrome.com/docs/ai/translator-api) is unavailable, the short gloss, English definition and examples still work.
+
 **为什么有些词没有搭配？ · Why are some collocations missing?**<br>
 不同词条提供的内容不同。点「完整词条」可查看原文。<br>
 Coverage varies by entry. Choose **Full entry** to read the original page.
@@ -67,5 +81,5 @@ The extension requests an entry from Oxford when you expand it. Results stay in 
 
 [更新记录 · Releases](https://github.com/unumbrela/oxford-wordlist/releases) · [反馈 · Issues](https://github.com/unumbrela/oxford-wordlist/issues) · [隐私 · Privacy](PRIVACY.md) · [开发 · Development](docs/development.md) · [MIT](LICENSE)
 
-本项目由独立开发者维护，与牛津大学出版社无隶属关系。MIT 许可适用于项目代码，词典内容和商标归各自权利人所有。<br>
-An independent project unaffiliated with Oxford University Press. The MIT license covers the code. Dictionary content and trademarks belong to their respective owners.
+中文简释取自 [ECDICT](https://github.com/skywind3000/ECDICT) 的部分数据，并补充了常用词义（[许可](third_party/ECDICT-LICENSE.txt)）。本项目独立开发，与牛津大学出版社无隶属关系。英文词典内容和商标归各自权利人所有。<br>
+Chinese glosses use a subset of [ECDICT](https://github.com/skywind3000/ECDICT) plus editorial additions ([license](third_party/ECDICT-LICENSE.txt)). This independent project is unaffiliated with Oxford University Press. English dictionary content and trademarks belong to their respective owners.

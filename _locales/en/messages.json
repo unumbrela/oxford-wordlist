@@ -1,6 +1,6 @@
 {
   "extensionName": {"message": "Oxford Wordlist · Definitions and Examples"},
-  "extensionDescription": {"message": "Learn English with definitions, examples and collocations right in the Oxford 3000 and 5000 word lists."},
+  "extensionDescription": {"message": "Read English definitions, Chinese glosses, examples and collocations in the Oxford 3000 and 5000 word lists."},
   "language": {"message": "en"},
   "open": {"message": "Meaning"},
   "close": {"message": "Close"},
@@ -29,5 +29,15 @@
   "networkError": {"message": "Could not load the entry. Check your connection and try again."},
   "timeoutError": {"message": "The request timed out. Please try again later."},
   "accessError": {"message": "Oxford has temporarily limited access. Try again later or open the full entry."},
-  "missingEntry": {"message": "No definition found. Open the full entry to read more."}
+  "missingEntry": {"message": "No definition found. Open the full entry to read more."},
+  "chineseGloss": {"message": "Chinese"},
+  "glossHint": {"message": "Common meanings for this part of speech. They may cover several senses."},
+  "senseTranslation": {"message": "Machine translation"},
+  "translateSense": {"message": "Translate this sense into Chinese"},
+  "languagePack": {"message": "Chrome may need to download a language pack."},
+  "preparingTranslation": {"message": "Preparing on-device translation…"},
+  "translating": {"message": "Translating this sense…"},
+  "retryTranslation": {"message": "Retry translation"},
+  "translationFailed": {"message": "Chrome could not translate this sense."},
+  "downloadingPack": {"message": "Downloading language pack… $PERCENT$%", "placeholders": {"percent": {"content": "$1"}}}
 }

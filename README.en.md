@@ -2,7 +2,7 @@
 
 **[Download the Chrome extension](https://github.com/unumbrela/oxford-wordlist/releases/latest/download/oxford-wordlist.zip)** · [Open the word list](https://www.oxfordlearnersdictionaries.com/us/wordlists/oxford3000-5000) · [中文 / English](README.md)
 
-Knowing a word’s meaning is only the first step. See how people use it in sentences, which words go with it and how the meaning changes with the part of speech. This Chrome extension brings that information directly into the Oxford 3000 and 5000 lists, so you can keep your place as you study.
+Knowing a word’s meaning is only the first step. See how people use it in sentences, which words go with it and how the meaning changes with the part of speech. This Chrome extension pairs short Chinese glosses with English definitions, examples and collocations in the Oxford 3000 and 5000 lists, so you can keep your place as you study.
 
 ## Before
 
@@ -12,9 +12,9 @@ Search for **record**. The list shows two parts of speech, their levels and pron
 
 ## After
 
-Click **Meaning** beside the noun. You can now see **keep a record of** in context and expand the verb below it for comparison.
+Click **Meaning** beside the noun. Compare the Chinese meanings with **keep a record of** in context. Then expand the verb below to see how the meanings change.
 
-![After, the expanded noun with usage patterns, examples and collocations](docs/after.png)
+![After, the expanded noun with Chinese glosses, examples and collocations](docs/after.png)
 
 ## Get started
 
@@ -23,7 +23,13 @@ Click **Meaning** beside the noun. You can now see **keep a record of** in conte
 3. Click **Load unpacked** and select the folder that directly contains `manifest.json`.
 4. Open or refresh the [Oxford 3000 and 5000 word list](https://www.oxfordlearnersdictionaries.com/us/wordlists/oxford3000-5000). Click **Meaning** next to a word.
 
-Lookups require an internet connection. No account, API key or further configuration is needed. The extension follows Chrome’s display language for Simplified and Traditional Chinese and uses English for other languages. Entries stay in English.
+Lookups require an internet connection. No account, API key or further configuration is needed. The extension follows Chrome’s display language for Simplified and Traditional Chinese and uses English for other languages. The original English text stays visible.
+
+## Two ways to read the Chinese meanings
+
+- **Quick gloss** appears by default from a local dictionary. It lists common meanings for the selected part of speech. It stays the same when you switch senses. Traditional Chinese is used with the Traditional Chinese interface and Simplified Chinese elsewhere.
+- **Translate this sense into Chinese** uses [Chrome’s built-in Translator](https://developer.chrome.com/docs/ai/translator-api) on supported devices. Chrome may download a language pack on first use. Once ready, translation runs on your device and follows the current English definition. Compare machine translations with the original text.
+- If the translator is unavailable, the quick gloss still works. The glossary is included in the extension and uses a subset of [ECDICT](https://github.com/skywind3000/ECDICT) plus editorial additions. See the [ECDICT license](third_party/ECDICT-LICENSE.txt).
 
 ## Try a word
 

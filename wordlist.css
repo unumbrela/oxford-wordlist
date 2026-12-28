@@ -122,6 +122,50 @@
   line-height: 1.38;
   margin: 10px 0 12px;
 }
+#wordlistsContentPanel .owl-zh-line {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: baseline;
+  margin: 7px 0;
+  color: #124f54;
+}
+#wordlistsContentPanel .owl-zh-label {
+  color: #116469;
+  font-weight: 600;
+  font-size: 13px;
+}
+#wordlistsContentPanel .owl-zh-text {
+  font: 500 15px/1.6 var(--owl-ui);
+}
+#wordlistsContentPanel .owl-translation:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  margin: 6px 0;
+}
+#wordlistsContentPanel .owl-translation .owl-zh-line {
+  width: 100%;
+  margin: 0;
+}
+#wordlistsContentPanel .owl-translation .owl-zh-text {
+  color: var(--owl-ink);
+  font-weight: 400;
+}
+#wordlistsContentPanel .owl-card:lang(en) .owl-zh-line {
+  grid-template-columns: 100px minmax(0, 1fr);
+}
+#wordlistsContentPanel .owl-card button.owl-translate {
+  border-color: #b7cde6;
+  background: white;
+  font-weight: 500;
+  min-height: 26px;
+  height: auto;
+}
+#wordlistsContentPanel .owl-translate-hint {
+  color: var(--owl-muted);
+  font-size: 13px;
+}
 #wordlistsContentPanel .owl-field {
   display: grid;
   grid-template-columns: 44px 1fr;
@@ -192,4 +236,6 @@
   #wordlistsContentPanel .owl-definition { font-size: 17px; }
   #wordlistsContentPanel .owl-field { grid-template-columns: 38px 1fr; }
   #wordlistsContentPanel .owl-card:lang(en) .owl-field { grid-template-columns: minmax(0, 1fr); }
+  #wordlistsContentPanel .owl-zh-line,
+  #wordlistsContentPanel .owl-card:lang(en) .owl-zh-line { grid-template-columns: minmax(0, 1fr); }
 }

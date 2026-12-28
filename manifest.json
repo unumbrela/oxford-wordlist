@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
   "description": "__MSG_extensionDescription__",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "default_locale": "en",
   "icons": {
     "16": "icons/16.png",
@@ -17,7 +17,7 @@
         "https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000*"
       ],
       "css": ["wordlist.css"],
-      "js": ["entry.js", "wordlist.js"],
+      "js": ["entry.js", "glossary.js", "sense-translation.js", "wordlist.js"],
       "run_at": "document_idle"
     }
   ]
